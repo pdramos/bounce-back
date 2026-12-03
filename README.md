@@ -30,11 +30,13 @@ No build step. Open `index.html` in a browser, or serve the folder:
 
     python -m http.server
 
-Plain JS + canvas, sounds are synthesized with WebAudio. Progress is saved in
+Plain JS + canvas, sound effects are synthesized with WebAudio. Progress is saved in
 localStorage. English and Portuguese (switch on the title screen or press L).
 
 ## Made with
 
 The code was written with an AI coding assistant (Claude).
-Art and sound are drawn and synthesized in code (no image or audio files).
+Art and sound effects are drawn and synthesized in code. The "huss" and "almost"
+voice clips in `sounds/` come from TikTok memes; credit to their original creators
+(they are not covered by the MIT license).
 Made for the Hack Club Harvest jam (theme: Bounce Back!). MIT licensed.

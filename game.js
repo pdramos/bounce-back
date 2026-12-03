@@ -159,23 +159,39 @@ function noise(dur, vol, freq) {
   s.stop(t0 + dur);
 }
 
+// voice clips from the "huss" and "almost" memes (sounds/)
+const clips = {};
+['huss', 'huss3', 'almost'].forEach(n => {
+  const a = new Audio(`sounds/${n}.mp3`);
+  a.preload = 'auto';
+  clips[n] = a;
+});
+function voice(name, vol) {
+  const a = clips[name];
+  if (!a || save.muted) return;
+  a.pause();
+  a.currentTime = 0;
+  a.volume = vol;
+  a.play().catch(() => {});
+}
+
 const sfx = {
-  bounce(kind) {
+  bounce(kind, firstBig) {
     const j = rand(0.94, 1.06);
-    if (kind === 'pad') { tone(160 * j, 760 * j, 0.28, 'sine', 0.22); tone(320 * j, 1100 * j, 0.18, 'triangle', 0.05); }
+    if (kind === 'pad') { tone(160 * j, 760 * j, 0.28, 'sine', 0.22); tone(320 * j, 1100 * j, 0.18, 'triangle', 0.05); voice('huss', 0.7); }
     else if (kind === 'mud') tone(110 * j, 60, 0.14, 'sine', 0.2);
-    else if (kind === 'big') tone(200 * j, 520 * j, 0.16, 'triangle', 0.13);
+    else if (kind === 'big') { tone(200 * j, 520 * j, 0.16, 'triangle', 0.13); if (firstBig) voice('huss', 0.7); }
     else if (kind === 'soft') tone(260 * j, 340 * j, 0.07, 'triangle', 0.06);
     else tone(230 * j, 430 * j, 0.11, 'triangle', 0.1);
   },
   wall() { tone(150, 90, 0.07, 'square', 0.04); },
   bonk() { tone(180, 120, 0.06, 'square', 0.04); },
-  pop() { noise(0.22, 0.5, 1400); tone(420, 70, 0.22, 'square', 0.07); },
-  spike() { noise(0.25, 0.5, 2600); tone(700, 90, 0.25, 'sawtooth', 0.06); },
+  pop() { noise(0.22, 0.5, 1400); tone(420, 70, 0.22, 'square', 0.07); voice('almost', 0.8); },
+  spike() { noise(0.25, 0.5, 2600); tone(700, 90, 0.25, 'sawtooth', 0.06); voice('almost', 0.8); },
   thud() { tone(110, 45, 0.16, 'sine', 0.3); noise(0.08, 0.15, 400); },
   spawn() { tone(330, 660, 0.09, 'sine', 0.08); },
   gate() { tone(180, 720, 0.45, 'sawtooth', 0.05); tone(360, 1440, 0.45, 'sine', 0.06); },
-  win() { [523, 659, 784, 1047].forEach((f, i) => tone(f, f * 1.01, 0.22, 'triangle', 0.14, i * 0.085)); },
+  win() { [523, 659, 784, 1047].forEach((f, i) => tone(f, f * 1.01, 0.22, 'triangle', 0.14, i * 0.085)); voice('huss3', 0.8); },
   click() { tone(520, 640, 0.05, 'square', 0.04); },
   nope() { tone(160, 120, 0.12, 'square', 0.05); },
 };
@@ -460,7 +476,9 @@ function land(r, cols) {
   } else if (kind !== 'soft') {
     for (let i = 0; i < 3; i++) particles.push(part(fx + rand(-8, 8), fy, rand(-60, 60), rand(-40, -10), 'rgba(255,255,255,.7)', rand(1.5, 3), 0.35));
   }
-  sfx.bounce(kind);
+  // huss only when a big bounce starts, not on every held-up bounce
+  sfx.bounce(kind, kind === 'big' && b.lastKind !== 'big');
+  b.lastKind = kind;
 }
 
 function stepPads(dt) {
