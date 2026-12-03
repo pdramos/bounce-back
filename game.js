@@ -166,14 +166,12 @@ const clips = {};
   a.preload = 'auto';
   clips[n] = a;
 });
-function voice(name, vol, rate = 1) {
+function voice(name, vol) {
   const a = clips[name];
   if (!a || save.muted) return;
   a.pause();
   a.currentTime = 0;
   a.volume = vol;
-  a.preservesPitch = false; // small pitch wobble so repeated huss doesn't sound copy-pasted
-  a.playbackRate = rate;
   a.play().catch(() => {});
 }
 
@@ -185,7 +183,7 @@ const sfx = {
     else if (kind === 'big') tone(200 * j, 520 * j, 0.16, 'triangle', 0.13);
     else if (kind === 'soft') tone(260 * j, 340 * j, 0.07, 'triangle', 0.06);
     else tone(230 * j, 430 * j, 0.11, 'triangle', 0.1);
-    if (kind === 'pad' || effort) voice('huss', 0.7, rand(0.92, 1.08));
+    if (kind === 'pad' || effort) voice('huss', 0.7);
   },
   wall() { tone(150, 90, 0.07, 'square', 0.04); },
   bonk() { tone(180, 120, 0.06, 'square', 0.04); },
