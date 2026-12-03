@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Bounce Back!</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='17' r='13' fill='%23ff6b2c' stroke='%2335244a' stroke-width='3'/%3E%3Ccircle cx='12' cy='15' r='2.5' fill='%2335244a'/%3E%3Ccircle cx='20' cy='15' r='2.5' fill='%2335244a'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gochi+Hand&family=Lilita+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="wrap">
+  <canvas id="game" width="960" height="544" tabindex="0" aria-label="Bounce Back! game"></canvas>
+</main>
+
+<div id="touch" hidden>
+  <div class="cluster left">
+    <button data-key="left" aria-label="left">&#9664;</button>
+    <button data-key="right" aria-label="right">&#9654;</button>
+  </div>
+  <div class="cluster right">
+    <button data-key="down" aria-label="bounce lower">&#9660;</button>
+    <button data-key="up" aria-label="bounce higher">&#9650;</button>
+    <button data-act="pop" class="pop" aria-label="pop">&#10005;</button>
+  </div>
+  <button data-act="pause" class="pause" aria-label="pause">II</button>
+</div>
+
+<script src="levels.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

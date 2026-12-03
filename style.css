@@ -1,0 +1,70 @@
+html, body {
+  margin: 0;
+  height: 100%;
+  background: #241833;
+  overflow: hidden;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+#wrap {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#game {
+  display: block;
+  border-radius: 14px;
+  box-shadow: 0 0 0 4px #35244a, 0 18px 40px rgba(10, 4, 20, .55);
+  outline: none;
+  cursor: default;
+}
+
+#game:focus-visible {
+  box-shadow: 0 0 0 4px #ffe14d, 0 18px 40px rgba(10, 4, 20, .55);
+}
+
+/* phone controls */
+#touch {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+#touch .cluster {
+  position: absolute;
+  bottom: 18px;
+  display: flex;
+  gap: 12px;
+}
+
+#touch .left { left: 18px; }
+#touch .right { right: 18px; }
+
+#touch button {
+  pointer-events: auto;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  border: 3px solid #35244a;
+  background: rgba(255, 255, 255, .55);
+  color: #35244a;
+  font: 22px/1 sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#touch button.on { background: #ffe14d; }
+#touch button.pop { background: rgba(255, 107, 44, .8); color: #fff; }
+
+#touch .pause {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 44px;
+  height: 44px;
+  font-size: 16px;
+  font-weight: bold;
+}
