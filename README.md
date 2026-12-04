@@ -49,7 +49,7 @@ The code was written with an AI coding assistant (Claude).
 Art and sound effects are drawn and synthesized in code. The "huss" and "almost"
 voice clips in `sounds/` come from TikTok memes; credit to their original creators
 (they are not covered by the MIT license). The background music
-(`sounds/music.mp3`) is a re-creation of a friend's track: the notes were transcribed
-from a TikTok clip and re-synthesized with an AI coding assistant. It is not covered
-by the MIT license.
+(`sounds/music.mp3`) is "HUSS HUSS HUSS PHONK X JERSEY" by djfunkyehh (the TikTok
+sound, only the volume was adjusted); all rights belong to its creator and it is not
+covered by the MIT license.
 Made for the Hack Club Harvest jam (theme: Bounce Back!). MIT licensed.
