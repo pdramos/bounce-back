@@ -1591,6 +1591,25 @@ function drawTitle() {
     x += widths[i];
   });
 
+  // "HUSS HUSS HUSS" over the title; the words take turns kicking on the music's beat
+  const kick = Math.floor(time / BEAT) % 3;
+  ctx.font = `46px ${FONT}`;
+  ctx.textAlign = 'center';
+  ctx.lineJoin = 'round';
+  for (let i = 0; i < 3; i++) {
+    const on = i === kick;
+    ctx.save();
+    ctx.translate(W / 2 + (i - 1) * 150, 62);
+    ctx.rotate((i - 1) * 0.06 - 0.03);
+    ctx.scale(on ? 1.16 : 1, on ? 1.16 : 1);
+    ctx.lineWidth = 8;
+    ctx.strokeStyle = C.rock;
+    ctx.strokeText('HUSS', 0, 0);
+    ctx.fillStyle = on ? C.flag : C.ball;
+    ctx.fillText('HUSS', 0, 0);
+    ctx.restore();
+  }
+
   ctx.font = `26px ${HAND}`;
   ctx.textAlign = 'center';
   ctx.lineWidth = 5;
