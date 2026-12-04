@@ -49,7 +49,8 @@ The code was written with an AI coding assistant (Claude).
 Art and sound effects are drawn and synthesized in code. The "huss" and "almost"
 voice clips in `sounds/` come from TikTok memes; credit to their original creators
 (they are not covered by the MIT license). The background music
-(`sounds/music.mp3`) is "HUSS HUSS HUSS PHONK X JERSEY" by djfunkyehh (the TikTok
-sound, only the volume was adjusted); all rights belong to its creator and it is not
-covered by the MIT license.
+(`sounds/music.mp3`) is the background music of the original "in this town" video by
+@larpniverse on TikTok: the voice was removed with Demucs (an open-source tool that
+separates vocals from music), then it was cut into a loop and the volume was raised.
+All rights belong to its creator; it is not covered by the MIT license.
 Made for the Hack Club Harvest jam (theme: Bounce Back!). MIT licensed.

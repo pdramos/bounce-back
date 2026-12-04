@@ -122,13 +122,48 @@ function unlockAudio() {
   syncMusic();
 }
 
-// background music: starts on the first key/click (browsers block autoplay)
-const music = new Audio('sounds/music.mp3');
-music.loop = true;
-music.volume = 0.35;
+// background music: starts on the first key/click (browsers block autoplay).
+// Played through Web Audio so the loop has no gap; falls back to <audio> where fetch fails (file://).
+const MUSIC_URL = 'sounds/music.mp3', MUSIC_VOL = 0.35;
+let musicBuf = null, musicSrc = null, musicEl = null, musicLoading = false;
+function musicFallback() {
+  if (musicEl) return;
+  musicEl = new Audio(MUSIC_URL);
+  musicEl.loop = true;
+  musicEl.volume = MUSIC_VOL;
+}
+function loadMusic() {
+  if (musicLoading) return;
+  musicLoading = true;
+  if (!ac) { musicFallback(); syncMusic(); return; }
+  fetch(MUSIC_URL)
+    .then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+    .then(b => new Promise((res, rej) => ac.decodeAudioData(b, res, rej)))
+    .then(buf => { musicBuf = buf; syncMusic(); })
+    .catch(() => { musicFallback(); syncMusic(); });
+}
 function syncMusic() {
-  if (save.muted || document.hidden) music.pause();
-  else if (music.paused) music.play().catch(() => {});
+  const on = !save.muted && !document.hidden;
+  if (musicBuf) {
+    if (on && !musicSrc) {
+      const g = ac.createGain();
+      g.gain.value = MUSIC_VOL;
+      g.connect(ac.destination);
+      musicSrc = ac.createBufferSource();
+      musicSrc.buffer = musicBuf;
+      musicSrc.loop = true;
+      musicSrc.connect(g);
+      musicSrc.start();
+    } else if (!on && musicSrc) {
+      musicSrc.stop();
+      musicSrc.disconnect();
+      musicSrc = null;
+    }
+    return;
+  }
+  if (!musicEl) { loadMusic(); return; }
+  if (!on) musicEl.pause();
+  else if (musicEl.paused) musicEl.play().catch(() => {});
 }
 document.addEventListener('visibilitychange', () => { if (ac) syncMusic(); });
 
@@ -765,7 +800,7 @@ const THEMES = {
   burger: { sky: ['#f4e6d0', '#f0dcc0', '#e8cfae'], stars: 0, moon: false, block: 'steel', scene: 'burger' },
 };
 const NEON = ['#ff3ea5', '#3ef2ff', '#ffe14d', '#7dff6a', '#b36bff'];
-const BEAT = 0.3168; // the music's beat, so the party lights pulse with it
+const BEAT = 0.3196; // the music's beat, so the party lights pulse with it
 let curTheme = THEMES.street;
 const sceneCache = {};
 const sceneFx = {};
