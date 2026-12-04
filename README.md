@@ -1,11 +1,17 @@
 # Bounce Back!
 
-You're a rubber ball. You never stop bouncing.
+In this town everybody goes out partying. Except you. You're a basketball,
+and you're training. Huss huss huss.
 
-When a wall is too tall, pop yourself (X). What's left of you stays put and
-works as a trampoline for the next try. Spikes get covered, plates get pressed,
-mud swallows you and turns you into a springboard. Every fall leaves something
-to bounce off.
+When a wall is too tall, pop yourself (X). The flat ball that's left stays put
+and works as a trampoline for the next try. Thumbtacks get covered, party
+buttons get pressed, spilled punch swallows you and turns you into a
+springboard. Every fall leaves something to bounce off.
+
+Each level is a different spot in town: the driveway, the street, the court,
+main street (everything closed, everyone's out), outside the club, the club
+door, the dance floor, the empty gym, the rooftops, and the party itself.
+Inspired by the "huss huss huss" meme.
 
 10 levels. Each one has a par (how many pops a clean run needs) and you get
 up to 3 stars depending on how close you get.

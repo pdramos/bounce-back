@@ -1,8 +1,10 @@
 // 30x17 tiles each.
-//  #  rock        ~  mud (kills your bounce)
-//  ^  spikes      v  ceiling spikes
-//  B  plate       G  gate (opens when every plate has a body on it)
-//  S  spawn       E  exit
+//  #  wall/floor  ~  spilled punch (kills your bounce)
+//  ^  thumbtacks  v  ceiling thumbtacks
+//  B  button      G  shutter (opens when every button has a body on it)
+//  S  spawn       E  hoop (exit)
+//
+// theme = which spot in town the level is drawn as (see THEMES in game.js)
 //
 // par = how many pops a clean run needs
 
@@ -12,7 +14,8 @@ const rep = (row, n) => Array(n).fill(row);
 
 const LEVELS = [
   {
-    name: { en: 'Boing', pt: 'Boing' },
+    name: { en: 'Huss', pt: 'Huss' },
+    theme: 'dusk',
     par: 0,
     map: [
       FULL,
@@ -25,13 +28,14 @@ const LEVELS = [
       FULL,
     ],
     hints: [
-      { c: 2, r: 3, en: '← → to steer. you never stop bouncing.', pt: '← → pra guiar. você nunca para de quicar.' },
-      { c: 11, r: 6, en: 'hold ↑ for a bigger bounce', pt: 'segure ↑ pra quicar mais alto' },
-      { c: 11, r: 7, en: '(and ↓ for a smaller one)', pt: '(e ↓ pra quicar mais baixo)' },
+      { c: 2, r: 3, en: '← → to dribble. real ones never stop bouncing.', pt: '← → pra driblar. quem treina nunca para de quicar.' },
+      { c: 11, r: 6, en: 'hold ↑ for a big HUSS', pt: 'segure ↑ pra um HUSS grande' },
+      { c: 11, r: 7, en: '(and ↓ for a tiny one)', pt: '(e ↓ pra um huss pequeno)' },
     ],
   },
   {
-    name: { en: 'Pop!', pt: 'Pop!' },
+    name: { en: 'Huss Huss', pt: 'Huss Huss' },
+    theme: 'street',
     par: 1,
     map: [
       FULL,
@@ -45,13 +49,14 @@ const LEVELS = [
       FULL,
     ],
     hints: [
-      { c: 2, r: 3, en: 'too tall? press X to pop.', pt: 'alto demais? aperte X pra estourar.' },
-      { c: 2, r: 4, en: 'whatever is left of you stays put.', pt: 'o que sobra de você fica lá.' },
-      { c: 5, r: 7, en: 'pop right next to the wall, then bounce on yourself.', pt: 'estoure colado na parede e quique em você mesmo.' },
+      { c: 2, r: 3, en: 'wall too tall? press X to pop. (almost.)', pt: 'parede alta demais? aperte X pra estourar. (almost.)' },
+      { c: 2, r: 4, en: 'the flat old ball stays put.', pt: 'a bola murcha fica lá.' },
+      { c: 5, r: 7, en: 'pop right by the wall, then huss off yourself.', pt: 'estoure colado na parede e dê um huss em você mesmo.' },
     ],
   },
   {
-    name: { en: 'Stack', pt: 'Pilha' },
+    name: { en: 'Huss Huss Huss', pt: 'Huss Huss Huss' },
+    theme: 'court',
     par: 2,
     map: [
       FULL,
@@ -66,12 +71,13 @@ const LEVELS = [
       FULL,
     ],
     hints: [
-      { c: 2, r: 3, en: 'one of you is not enough.', pt: 'um de você não basta.' },
-      { c: 2, r: 4, en: 'pop on top of an old you.', pt: 'estoure em cima de um você antigo.' },
+      { c: 2, r: 3, en: 'everyone is at the party. you are at the court.', pt: 'todo mundo tá na festa. você tá na quadra.' },
+      { c: 2, r: 4, en: 'one ball is not enough. pop on top of an old you.', pt: 'uma bola não basta. estoure em cima de uma antiga.' },
     ],
   },
   {
-    name: { en: 'Pave the Way', pt: 'Abrindo Caminho' },
+    name: { en: 'In This Town', pt: 'Nesta Cidade' },
+    theme: 'main',
     par: 2,
     map: [
       FULL,
@@ -83,12 +89,13 @@ const LEVELS = [
       FULL,
     ],
     hints: [
-      { c: 2, r: 3, en: 'spikes hurt. not for long, though.', pt: 'espinho dói. mas passa.' },
-      { c: 2, r: 4, en: 'every fall paves the way.', pt: 'cada queda abre caminho.' },
+      { c: 2, r: 3, en: 'in this town they leave thumbtacks everywhere.', pt: 'nesta cidade deixam tachinha em todo lugar.' },
+      { c: 2, r: 4, en: 'every flat ball paves the way.', pt: 'cada bola murcha abre caminho.' },
     ],
   },
   {
-    name: { en: 'Sinking Feeling', pt: 'Atolado' },
+    name: { en: 'Everybody Goes Out', pt: 'Todo Mundo Sai' },
+    theme: 'club',
     par: 1,
     map: [
       FULL,
@@ -103,13 +110,14 @@ const LEVELS = [
       FULL,
     ],
     hints: [
-      { c: 2, r: 3, en: 'mud eats your bounce.', pt: 'a lama come o seu quique.' },
-      { c: 2, r: 4, en: 'whatever sinks in it makes a fine springboard.', pt: 'o que afunda nela vira um bom trampolim.' },
+      { c: 2, r: 3, en: 'spilled party punch eats your bounce.', pt: 'ponche de festa derramado come seu quique.' },
+      { c: 2, r: 4, en: 'whatever sinks in makes a fine springboard.', pt: 'o que afunda vira um bom trampolim.' },
       { c: 9, r: 6, en: 'stuck? R starts over.', pt: 'preso? R recomeça.' },
     ],
   },
   {
-    name: { en: 'Hold the Door', pt: 'Segura a Porta' },
+    name: { en: 'Partying', pt: 'Pra Festa' },
+    theme: 'door',
     par: 1,
     map: [
       FULL,
@@ -123,12 +131,13 @@ const LEVELS = [
       FULL,
     ],
     hints: [
-      { c: 2, r: 3, en: 'plates need weight.', pt: 'botão precisa de peso.' },
+      { c: 2, r: 3, en: 'the party button needs weight.', pt: 'o botão da festa precisa de peso.' },
       { c: 2, r: 4, en: 'guess whose.', pt: 'adivinha de quem.' },
     ],
   },
   {
-    name: { en: 'Watch Your Head', pt: 'Olha a Cabeça' },
+    name: { en: 'Except Me', pt: 'Menos Eu' },
+    theme: 'disco',
     par: 3,
     map: [
       FULL,
@@ -143,11 +152,12 @@ const LEVELS = [
       FULL,
     ],
     hints: [
-      { c: 13.5, r: 2, en: 'easy on the ↑ under those spikes.', pt: 'pega leve no ↑ embaixo dos espinhos.' },
+      { c: 13.5, r: 2, en: 'party decorations full of pins. easy on the ↑.', pt: 'decoração cheia de tachinha. pega leve no ↑.' },
     ],
   },
   {
-    name: { en: 'Two Plates', pt: 'Dois Botões' },
+    name: { en: 'No Talents', pt: 'Sem Talento' },
+    theme: 'gym',
     par: 3,
     map: [
       FULL,
@@ -161,11 +171,12 @@ const LEVELS = [
       FULL,
     ],
     hints: [
-      { c: 2, r: 3, en: 'two plates, one door.', pt: 'dois botões, uma porta.' },
+      { c: 2, r: 3, en: 'they have no talents. you have two buttons.', pt: 'eles não têm talento. você tem dois botões.' },
     ],
   },
   {
-    name: { en: 'Up and Up', pt: 'Sobe, Sobe' },
+    name: { en: 'While They Party', pt: 'Enquanto Festejam' },
+    theme: 'roof',
     par: 3,
     map: [
       FULL,
@@ -182,11 +193,12 @@ const LEVELS = [
       FULL,
     ],
     hints: [
-      { c: 2, r: 3, en: 'old yous make good stairs.', pt: 'vocês antigos são ótimas escadas.' },
+      { c: 2, r: 3, en: 'while they party, you climb. old balls make good stairs.', pt: 'enquanto eles festejam, você sobe. bolas velhas são escadas.' },
     ],
   },
   {
     name: { en: 'Bounce Back', pt: 'Volta por Cima' },
+    theme: 'party',
     par: 3,
     map: [
       FULL,
@@ -200,7 +212,7 @@ const LEVELS = [
       FULL,
     ],
     hints: [
-      { c: 2, r: 3, en: 'all of it at once. no rush.', pt: 'tudo junto agora. sem pressa.' },
+      { c: 2, r: 3, en: 'huss huss huss. all of it at once.', pt: 'huss huss huss. tudo junto agora.' },
     ],
   },
 ];

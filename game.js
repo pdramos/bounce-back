@@ -19,10 +19,10 @@ const HAND = '"Gochi Hand", "Comic Sans MS", cursive';
 const C = {
   sky: '#aab8f0', skyDot: '#bcc8f5', ink: '#35244a',
   rock: '#35244a', rockTop: '#6a4c8c', rockSpeck: '#432f5c', rockShade: '#2a1c3b',
-  ball: '#ff6b2c', ballDark: '#b8400f',
-  pad: '#ffbd94', padDark: '#c27a4e',
-  spike: '#e8f25a', spikeDark: '#4d5512',
-  mud: '#6b4a33', mudTop: '#8c6545', mudBubble: '#b08560',
+  ball: '#f07a28', ballDark: '#3a1d0c',
+  pad: '#d8763a', padDark: '#7a3510',
+  spike: '#e2e5f0', spikeDark: '#4d5512',
+  mud: '#7d2470', mudTop: '#d24aa6', mudBubble: '#ffb3e6',
   teal: '#22c3a6', tealDark: '#137a69',
   flag: '#ffe14d', paper: '#fff8ec', hud: '#d9cdea', locked: '#9aa3cf',
 };
@@ -31,30 +31,30 @@ const STR = {
   en: {
     play: 'Play', cont: 'Continue', levels: 'Levels', sound: 'Sound', on: 'on', off: 'off',
     langBtn: 'Português',
-    tagline: 'a little game about falling down and getting back up',
+    tagline: 'in this town everybody goes out partying. except you. huss huss huss.',
     controls: '← →  move      ↑ / space  bounce higher      ↓  bounce lower      X  pop      R  restart',
-    pops: 'pops', par: 'par', cleared: 'Cleared!', next: 'Next level', finish: 'Finish', retry: 'Try again', menu: 'Menu',
+    pops: 'pops', par: 'par', cleared: 'Swish!', next: 'Next level', finish: 'Finish', retry: 'Try again', menu: 'Menu',
     paused: 'Paused', resume: 'Resume', restart: 'Restart', back: 'Back', pick: 'Pick a level',
-    newBest: 'new best!', endTitle: 'You made it!', endPops: 'pops along the way', endStars: 'stars',
-    endLine: 'every fall left something to bounce off.',
+    newBest: 'new best!', endTitle: 'Huss complete!', endPops: 'pops along the way', endStars: 'stars',
+    endLine: 'they all went out partying. you got better.',
     hudHelp: '← → move    ↑ ↓ bounce    X pop    R restart    Esc pause',
     time: 'time', click: 'click!',
-    quipsPop: ['pop!', 'oof', 'splat', 'pop!'],
-    quipsBack: ['again!', 'boing', 'still here', 'round two', 'back!', 'not done yet'],
+    quipsPop: ['almost', 'almost...', 'pop!', 'almost'],
+    quipsBack: ['back to training', 'huss', 'again!', 'no party for me', 'huss huss', 'not done yet'],
   },
   pt: {
     play: 'Jogar', cont: 'Continuar', levels: 'Fases', sound: 'Som', on: 'ligado', off: 'desligado',
     langBtn: 'English',
-    tagline: 'um joguinho sobre cair e dar a volta por cima',
+    tagline: 'nesta cidade todo mundo vai pra festa. menos você. huss huss huss.',
     controls: '← →  mover      ↑ / espaço  quicar mais alto      ↓  quicar mais baixo      X  estourar      R  reiniciar',
-    pops: 'estouros', par: 'meta', cleared: 'Passou!', next: 'Próxima fase', finish: 'Terminar', retry: 'De novo', menu: 'Menu',
+    pops: 'estouros', par: 'meta', cleared: 'Cesta!', next: 'Próxima fase', finish: 'Terminar', retry: 'De novo', menu: 'Menu',
     paused: 'Pausado', resume: 'Continuar', restart: 'Reiniciar', back: 'Voltar', pick: 'Escolha uma fase',
-    newBest: 'recorde!', endTitle: 'Conseguiu!', endPops: 'estouros pelo caminho', endStars: 'estrelas',
-    endLine: 'cada queda deixou algo pra quicar.',
+    newBest: 'recorde!', endTitle: 'Treino completo!', endPops: 'estouros pelo caminho', endStars: 'estrelas',
+    endLine: 'todo mundo foi pra festa. você ficou melhor.',
     hudHelp: '← → mover    ↑ ↓ quicar    X estourar    R reiniciar    Esc pausa',
     time: 'tempo', click: 'clique!',
-    quipsPop: ['pop!', 'ui!', 'ploft', 'pop!'],
-    quipsBack: ['de novo!', 'boing', 'tô aqui', 'mais uma', 'voltei!', 'ainda não acabou'],
+    quipsPop: ['almost', 'almost...', 'pop!', 'almost'],
+    quipsBack: ['bora treinar', 'huss', 'de novo!', 'festa? não', 'huss huss', 'ainda não acabou'],
   },
 };
 
@@ -302,6 +302,7 @@ const isRock = ch => ch === '#' || ch === 'B';
 function startLevel(i) {
   lvlIndex = i;
   lvl = LEVELS[i];
+  curTheme = THEMES[lvl.theme] || THEMES.street;
   grid = lvl.map.map(row => row.split(''));
   buttons = [];
   gates = [];
@@ -489,7 +490,12 @@ function land(r, cols) {
     for (let i = 0; i < 3; i++) particles.push(part(fx + rand(-8, 8), fy, rand(-60, 60), rand(-40, -10), 'rgba(255,255,255,.7)', rand(1.5, 3), 0.35));
   }
   // huss on every bounce that takes effort: big ones, or while running
-  sfx.bounce(kind, kind === 'big' || (kind === 'normal' && Math.abs(b.vx) > 60));
+  const effort = kind === 'big' || (kind === 'normal' && Math.abs(b.vx) > 60);
+  sfx.bounce(kind, effort);
+  if (effort || kind === 'pad') {
+    if (!floaters.some(f => f.huss && f.life > 0.55)) floaters.push({ x: b.x + rand(-10, 10), y: b.y - 26, text: 'huss', life: 0.75, huss: true });
+    particles.push(part(b.x + rand(-6, 6), b.y - R, rand(-50, 50), rand(-160, -90), '#9fd8ff', 2.2, 0.45));
+  }
 }
 
 function stepPads(dt) {
@@ -739,68 +745,298 @@ function stepTitleBall(dt) {
 }
 
 // ---------- drawing ----------
-let skyCache = null;
-function drawSky() {
-  if (!skyCache) {
-    skyCache = document.createElement('canvas');
-    skyCache.width = W;
-    skyCache.height = H;
-    const g = skyCache.getContext('2d');
-    g.fillStyle = C.sky;
-    g.fillRect(0, 0, W, H);
-    g.fillStyle = C.skyDot;
-    for (let y = 0; y < H; y += T) {
-      for (let x = 0; x < W; x += T) {
-        g.beginPath();
-        g.arc(x + T / 2, y + T / 2, 1.6, 0, Math.PI * 2);
-        g.fill();
+// Theme: in this town everybody goes out partying... except you. huss huss huss.
+// Every level is a different spot in town; the ball is a basketball, the exit is a hoop.
+const THEMES = {
+  dusk:   { sky: ['#ffb36b', '#d4637a', '#4a2c63'], stars: 0.1, moon: false, block: 'concrete', scene: 'home' },
+  street: { sky: ['#17123a', '#2a1d5c', '#4b2c6e'], stars: 1, moon: true, block: 'asphalt', scene: 'street' },
+  court:  { sky: ['#0d1634', '#1b2a55', '#2c3d6e'], stars: 1, moon: true, block: 'court', scene: 'court' },
+  main:   { sky: ['#1a1238', '#2b1a52', '#4a2466'], stars: 0.7, moon: true, block: 'brick', scene: 'main' },
+  club:   { sky: ['#12092a', '#2a0f45', '#5a1a5e'], stars: 0.5, moon: false, block: 'neon', scene: 'clubOut' },
+  door:   { sky: ['#140a2c', '#24103f', '#3d1450'], stars: 0, moon: false, block: 'neon', scene: 'clubDoor' },
+  disco:  { sky: ['#06030d', '#120822', '#1d0c31'], stars: 0, moon: false, block: 'neon', scene: 'disco' },
+  gym:    { sky: ['#3a3048', '#463a56', '#54465f'], stars: 0, moon: false, block: 'wood', scene: 'gym' },
+  roof:   { sky: ['#0b0f2e', '#1b1c4a', '#3b2a66'], stars: 1, moon: true, block: 'roof', scene: 'roof' },
+  party:  { sky: ['#1a0b33', '#3a1257', '#6b1f6a'], stars: 0.6, moon: false, block: 'neon', scene: 'party' },
+};
+const NEON = ['#ff3ea5', '#3ef2ff', '#ffe14d', '#7dff6a', '#b36bff'];
+const BEAT = 0.3168; // the music's beat, so the party lights pulse with it
+let curTheme = THEMES.street;
+const sceneCache = {};
+const sceneFx = {};
+
+function personShape(g, x, baseY, h, color, arms) {
+  // a blocky little party person (not anyone in particular)
+  const w = h * 0.36, head = h * 0.3;
+  g.fillStyle = color;
+  g.fillRect(x - w / 2, baseY - h + head, w, h - head);
+  g.fillRect(x - head / 2, baseY - h, head, head * 0.92);
+  g.fillRect(x - w / 2 - 3, baseY - h + head + (arms ? -h * 0.32 : 2), 3, h * 0.38);
+  g.fillRect(x + w / 2, baseY - h + head + (arms ? -h * 0.32 : 2), 3, h * 0.38);
+}
+
+function buildScene(name, th) {
+  const cv2 = document.createElement('canvas');
+  cv2.width = W; cv2.height = H;
+  const g = cv2.getContext('2d');
+  const fx = { windows: [], people: [], lamps: [] };
+  const sky = g.createLinearGradient(0, 0, 0, H);
+  sky.addColorStop(0, th.sky[0]); sky.addColorStop(0.55, th.sky[1]); sky.addColorStop(1, th.sky[2]);
+  g.fillStyle = sky;
+  g.fillRect(0, 0, W, H);
+  for (let i = 0; i < 90 * th.stars; i++) {
+    g.fillStyle = `rgba(255,255,240,${0.25 + hash(i, 7) * 0.6})`;
+    const s = hash(i, 9) > 0.9 ? 2.2 : 1.3;
+    g.fillRect(hash(i, 1) * W, hash(i, 2) * H * 0.6, s, s);
+  }
+  if (th.moon) {
+    g.fillStyle = 'rgba(255,244,214,.12)';
+    g.beginPath(); g.arc(800, 92, 44, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#fff4d6';
+    g.beginPath(); g.arc(800, 92, 26, 0, Math.PI * 2); g.fill();
+    g.fillStyle = 'rgba(200,190,170,.5)';
+    g.beginPath(); g.arc(792, 86, 6, 0, Math.PI * 2); g.arc(810, 100, 4, 0, Math.PI * 2); g.fill();
+  }
+  const sil = 'rgba(14,8,30,.55)', sil2 = 'rgba(14,8,30,.8)';
+  const house = (x, w, h, roof, partyChance, seed) => {
+    const y = H - h;
+    g.fillStyle = sil2;
+    g.fillRect(x, y, w, h);
+    if (roof) { g.beginPath(); g.moveTo(x - 8, y); g.lineTo(x + w / 2, y - roof); g.lineTo(x + w + 8, y); g.fill(); }
+    for (let wy = y + 18; wy < H - 50; wy += 34) {
+      for (let wx = x + 14; wx < x + w - 24; wx += 30) {
+        const hh = hash(wx + seed, wy);
+        if (hh < 0.35) continue;
+        if (hh > 1 - partyChance) fx.windows.push({ x: wx, y: wy, w: 16, h: 20, i: fx.windows.length });
+        else { g.fillStyle = hh > 0.7 ? '#ffd27a' : 'rgba(255,210,122,.25)'; g.fillRect(wx, wy, 16, 20); }
+      }
+    }
+  };
+  const label = (text, x, y, size, color) => {
+    g.font = `${size}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillStyle = color; g.fillText(text, x, y);
+  };
+  const L = save.lang === 'pt';
+
+  if (name === 'home') {
+    for (let i = 0; i < 6; i++) { g.fillStyle = sil; g.beginPath(); g.arc(60 + i * 90, H - 120 - hash(i, 3) * 40, 50, 0, Math.PI * 2); g.fill(); }
+    house(520, 320, 230, 90, 0, 3);
+    g.fillStyle = 'rgba(40,24,60,.9)'; g.fillRect(560, H - 130, 120, 130); // garage
+    g.strokeStyle = 'rgba(255,255,255,.08)'; g.lineWidth = 2;
+    for (let yy = H - 120; yy < H; yy += 14) { g.beginPath(); g.moveTo(562, yy); g.lineTo(678, yy); g.stroke(); }
+    g.fillStyle = '#ffd27a'; g.fillRect(740, H - 170, 40, 46);
+    fx.lamps.push({ x: 760, y: H - 147, r: 70, color: 'rgba(255,210,122,.10)' });
+  } else if (name === 'street' || name === 'roof') {
+    const tall = name === 'roof';
+    let x = -20, i = 0;
+    while (x < W + 20) {
+      const w = 110 + hash(i, 5) * 80, h = (tall ? 220 : 150) + hash(i, 6) * (tall ? 200 : 90);
+      house(x, w, h, tall ? 0 : 30 + hash(i, 8) * 30, tall ? 0.18 : 0.3, i * 13);
+      x += w + 14; i++;
+    }
+    if (tall) fx.fireworks = true;
+  } else if (name === 'court') {
+    let x = -10, i = 0;
+    while (x < W) { const w = 120 + hash(i, 4) * 60; house(x, w, 120 + hash(i, 2) * 80, 26, 0.25, i * 7); x += w + 20; i++; }
+    g.strokeStyle = 'rgba(190,205,255,.16)'; g.lineWidth = 1.5;
+    for (let k = -H; k < W; k += 18) {
+      g.beginPath(); g.moveTo(k, H); g.lineTo(k + 240, H - 240); g.stroke();
+      g.beginPath(); g.moveTo(k + 240, H); g.lineTo(k, H - 240); g.stroke();
+    }
+    g.fillStyle = 'rgba(30,30,50,.9)';
+    for (let px2 = 0; px2 < W; px2 += 160) g.fillRect(px2, H - 250, 5, 250);
+    for (const lx of [200, 740]) {
+      g.fillStyle = '#20203a'; g.fillRect(lx - 3, 120, 6, H - 120); g.fillRect(lx - 22, 112, 44, 10);
+      fx.lamps.push({ x: lx, y: 124, r: 170, color: 'rgba(255,240,190,.13)', cone: true });
+    }
+  } else if (name === 'main') {
+    let x = 20, i = 0;
+    const signs = L ? ['FECHADO', 'FOI PRA FESTA', 'VOLTO NUNCA', 'FECHADO'] : ['CLOSED', 'GONE PARTYING', 'BACK NEVER', 'CLOSED'];
+    while (x < W) {
+      const w = 180 + hash(i, 4) * 40, h = 230 + hash(i, 5) * 60;
+      house(x, w, h, 0, 0.05, i * 31);
+      const stripe = ['#c94b4b', '#3e7cc9', '#3fa36b', '#c9a23e'][i % 4];
+      for (let s = 0; s < 8; s++) { g.fillStyle = s % 2 ? stripe : '#f4ead8'; g.fillRect(x + 10 + s * (w - 20) / 8, H - 150, (w - 20) / 8, 16); }
+      g.fillStyle = '#f4ead8'; g.fillRect(x + w / 2 - 58, H - 118, 116, 24);
+      label(signs[i % 4], x + w / 2, H - 105, 14, '#3a2450');
+      x += w + 30; i++;
+    }
+  } else if (name === 'clubOut' || name === 'clubDoor') {
+    const near = name === 'clubDoor';
+    const bx = near ? 120 : 380, bw = near ? 720 : 460;
+    g.fillStyle = 'rgba(10,4,22,.92)'; g.fillRect(bx, near ? 60 : 160, bw, H);
+    g.strokeStyle = 'rgba(255,255,255,.04)'; g.lineWidth = 1;
+    for (let yy = near ? 70 : 170; yy < H; yy += 14) for (let xx = bx + ((yy / 14) % 2) * 14; xx < bx + bw; xx += 28) g.strokeRect(xx, yy, 28, 14);
+    fx.sign = { x: bx + bw / 2, y: near ? 120 : 210, size: near ? 64 : 44, text: L ? 'FESTA' : 'PARTY' };
+    for (let k = 0; k < (near ? 5 : 3); k++) fx.windows.push({ x: bx + 40 + k * (bw - 80) / (near ? 5 : 3), y: near ? 190 : 270, w: 60, h: 34, i: k });
+    const n = near ? 6 : 9;
+    for (let k = 0; k < n; k++) fx.people.push({ x: (near ? 60 : 40) + k * (near ? 150 : 38), base: H - 64, h: 52 + hash(k, 3) * 16, c: k, dance: near ? 0.5 : 0.25 });
+  } else if (name === 'disco') {
+    fx.disco = true;
+    for (let k = 0; k < 16; k++) fx.people.push({ x: 50 + k * 58, base: H - 64, h: 48 + hash(k, 3) * 20, c: k, dance: 1 });
+  } else if (name === 'gym') {
+    g.fillStyle = '#5b4a66'; g.fillRect(0, 0, W, 300);
+    for (let r2 = 0; r2 < 6; r2++) { g.fillStyle = r2 % 2 ? '#3d3148' : '#463956'; g.fillRect(0, 300 + r2 * 34, W, 34); }
+    // scoreboard: you vs the party
+    g.fillStyle = '#1b1426'; g.fillRect(300, 150, 200, 90);
+    g.strokeStyle = '#8a7a98'; g.lineWidth = 4; g.strokeRect(300, 150, 200, 90);
+    label(L ? 'VOCÊ' : 'YOU', 350, 174, 16, '#ffe14d'); label(L ? 'FESTA' : 'PARTY', 450, 174, 16, '#ff3ea5');
+    label('99', 350, 210, 34, '#ffe14d'); label('0', 450, 210, 34, '#ff3ea5');
+    for (const wx of [130, 820]) {
+      g.fillStyle = '#c94b4b'; g.fillRect(wx - 70, 232, 140, 50);
+      label('HUSS', wx, 258, 30, '#fff8ec');
+    }
+    // high windows: the party outside, flashing
+    for (let k = 0; k < 3; k++) { g.fillStyle = 'rgba(15,10,30,.8)'; g.fillRect(560 + k * 70 - 4, 150, 58, 44); fx.windows.push({ x: 560 + k * 70, y: 154, w: 50, h: 36, i: k }); }
+  } else if (name === 'party') {
+    let x = -20, i = 0;
+    while (x < W + 20) { const w = 120 + hash(i, 5) * 60; house(x, w, 160 + hash(i, 6) * 120, 24, 0.6, i * 5); x += w + 10; i++; }
+    fx.fireworks = true; fx.bulbs = true;
+    for (let k = 0; k < 14; k++) fx.people.push({ x: 40 + k * 66, base: H - 64, h: 46 + hash(k, 3) * 18, c: k, dance: 1 });
+  }
+  sceneFx[name] = fx;
+  return cv2;
+}
+
+function drawSky(themeName) {
+  const th = THEMES[themeName] || curTheme;
+  const key = th.scene + save.lang;
+  if (!sceneCache[key]) sceneCache[key] = buildScene(th.scene, th);
+  ctx.drawImage(sceneCache[key], 0, 0, W, H);
+  drawSceneFx(th.scene);
+}
+
+function drawSceneFx(name) {
+  const fx = sceneFx[name];
+  if (!fx) return;
+  const beat = Math.floor(time / BEAT);
+  for (const l of fx.lamps) {
+    const gr = ctx.createRadialGradient(l.x, l.y, 4, l.x, l.y + (l.cone ? l.r * 0.6 : 0), l.r);
+    gr.addColorStop(0, l.color.replace(/[\d.]+\)$/, '.35)')); gr.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = gr; ctx.fillRect(l.x - l.r, l.y - l.r, l.r * 2, l.r * 2.2);
+  }
+  for (const w of fx.windows) {
+    const on = (beat + w.i) % 3 !== 0;
+    ctx.fillStyle = on ? NEON[(beat + w.i * 2) % NEON.length] : 'rgba(255,255,255,.08)';
+    ctx.globalAlpha = on ? 0.85 : 1;
+    ctx.fillRect(w.x, w.y, w.w, w.h);
+  }
+  ctx.globalAlpha = 1;
+  if (fx.sign) {
+    const flick = Math.sin(time * 23) > -0.92;
+    ctx.font = `${fx.sign.size}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.shadowColor = '#ff3ea5'; ctx.shadowBlur = flick ? 18 : 0;
+    ctx.fillStyle = flick ? '#ff7ac4' : '#5a2a48';
+    ctx.fillText(fx.sign.text, fx.sign.x, fx.sign.y);
+    ctx.shadowBlur = 0;
+  }
+  if (fx.disco) {
+    const cx = W / 2, cy = 60;
+    for (let k = 0; k < 6; k++) {
+      const a = Math.PI / 2 + Math.sin(time * 0.9 + k * 1.3) * 0.9;
+      ctx.fillStyle = NEON[k % NEON.length];
+      ctx.globalAlpha = 0.09;
+      ctx.beginPath(); ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + Math.cos(a - 0.08) * 700, cy + Math.sin(a - 0.08) * 700);
+      ctx.lineTo(cx + Math.cos(a + 0.08) * 700, cy + Math.sin(a + 0.08) * 700);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    for (let k = 0; k < 15; k++) {
+      ctx.fillStyle = (k + beat) % 4 === 0 ? NEON[(k + beat) % NEON.length] : 'rgba(255,255,255,.06)';
+      ctx.fillRect(k * 64 + 4, H - 60, 56, 20);
+    }
+  }
+  for (const p of fx.people) {
+    const bob = Math.abs(Math.sin((time / BEAT) * Math.PI + p.c)) * 6 * p.dance;
+    personShape(ctx, p.x, p.base - bob, p.h, 'rgba(8,4,18,.85)', p.dance > 0.4 && (beat + p.c) % 2 === 0);
+  }
+  if (fx.bulbs) {
+    ctx.strokeStyle = 'rgba(0,0,0,.5)'; ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (let x = 0; x <= W; x += 10) ctx.lineTo(x, 50 + Math.sin(x / W * Math.PI * 3) * 18);
+    ctx.stroke();
+    for (let k = 0; k < 24; k++) {
+      const x = k * 40 + 20, y = 52 + Math.sin(x / W * Math.PI * 3) * 18;
+      ctx.fillStyle = (k + beat) % 2 ? NEON[k % NEON.length] : 'rgba(255,255,255,.2)';
+      ctx.beginPath(); ctx.arc(x, y + 4, 5, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+  if (fx.fireworks) {
+    for (let k = 0; k < 3; k++) {
+      const period = 2.6 + k * 0.7, ph = (time + k * 1.1) % period, n = Math.floor((time + k * 1.1) / period);
+      const fxx = 150 + hash(n, k) * 660, fy = 70 + hash(k, n) * 120;
+      if (ph < 1.2) {
+        const rr2 = ph * 60, a = 1 - ph / 1.2;
+        ctx.fillStyle = NEON[(n + k) % NEON.length];
+        ctx.globalAlpha = a;
+        for (let s = 0; s < 14; s++) {
+          const an = s / 14 * Math.PI * 2;
+          ctx.fillRect(fxx + Math.cos(an) * rr2, fy + Math.sin(an) * rr2 + ph * ph * 20, 3, 3);
+        }
+        ctx.globalAlpha = 1;
       }
     }
   }
-  ctx.drawImage(skyCache, 0, 0, W, H);
 }
 
-function cutCorner(x, y, sx, sy) {
-  ctx.fillStyle = C.sky;
-  ctx.beginPath();
-  ctx.moveTo(x, y);
-  ctx.lineTo(x + 7 * sx, y);
-  ctx.quadraticCurveTo(x, y, x, y + 7 * sy);
-  ctx.closePath();
-  ctx.fill();
-}
+const BLOCKS = {
+  concrete: { body: '#5f5a70', top: '#9b95ad', speck: '#4f4a60', shade: '#3e3a4c' },
+  asphalt:  { body: '#2f2c3d', top: '#55516a', speck: '#3b3850', shade: '#211f2c', line: '#ffd84d' },
+  court:    { body: '#23405e', top: '#3e7d6a', speck: '#1d3650', shade: '#172a40', line: '#f4f6ff' },
+  brick:    { body: '#7c3a34', top: '#a9574a', speck: '#5d2622', shade: '#4a1d1a', brick: true },
+  neon:     { body: '#1c1030', top: '#2c1a48', speck: '#241540', shade: '#120a20', neon: true },
+  wood:     { body: '#b77b44', top: '#d9a066', speck: '#9a6233', shade: '#7d4f28', wood: true },
+  roof:     { body: '#4a4660', top: '#7a7494', speck: '#3c384f', shade: '#2e2b3e' },
+};
 
 function drawRock(c, r) {
   const x = c * T, y = r * T;
-  ctx.fillStyle = C.rock;
+  const st = BLOCKS[curTheme.block] || BLOCKS.concrete;
+  ctx.fillStyle = st.body;
   ctx.fillRect(x - 0.5, y - 0.5, T + 1, T + 1); // overlap a bit so no seams show when scaled
   const h1 = hash(c, r), h2 = hash(c + 91, r * 7);
-  ctx.fillStyle = C.rockSpeck;
-  ctx.fillRect(x + 4 + Math.floor(h1 * 20), y + 9 + Math.floor(h2 * 14), 4, 3);
-  ctx.fillRect(x + 6 + Math.floor(h2 * 18), y + 20 + Math.floor(h1 * 8), 3, 2);
-
+  if (st.brick) {
+    ctx.fillStyle = st.shade;
+    for (let k = 0; k < 4; k++) ctx.fillRect(x, y + k * 8 + 7, T, 1.5);
+    for (let k = 0; k < 4; k++) ctx.fillRect(x + ((k % 2) ? 8 : 24), y + k * 8, 1.5, 8);
+  } else if (st.wood) {
+    ctx.fillStyle = st.speck;
+    for (let k = 0; k < 3; k++) ctx.fillRect(x, y + 10 + k * 8, T, 1.2);
+    ctx.fillRect(x + Math.floor(h1 * 28), y + 10, 1.2, 8);
+  } else {
+    ctx.fillStyle = st.speck;
+    ctx.fillRect(x + 4 + Math.floor(h1 * 20), y + 9 + Math.floor(h2 * 14), 4, 3);
+    ctx.fillRect(x + 6 + Math.floor(h2 * 18), y + 20 + Math.floor(h1 * 8), 3, 2);
+  }
   const up = cellAt(c, r - 1), dn = cellAt(c, r + 1);
-  const exposedTop = !isRock(up) && up !== '~';
-  if (exposedTop) {
-    ctx.fillStyle = C.rockTop;
+  if (!isRock(up) && up !== '~') {
+    ctx.fillStyle = st.top;
     ctx.fillRect(x - 0.5, y, T + 1, 6);
-    ctx.fillStyle = 'rgba(255,255,255,.12)';
-    ctx.fillRect(x - 0.5, y, T + 1, 2);
-    if (!isRock(cellAt(c - 1, r)) && cellAt(c - 1, r) !== '~') cutCorner(x, y, 1, 1);
-    if (!isRock(cellAt(c + 1, r)) && cellAt(c + 1, r) !== '~') cutCorner(x + T, y, -1, 1);
+    if (st.neon) {
+      ctx.fillStyle = NEON[(c + Math.floor(time / BEAT)) % 2 ? 0 : 1];
+      ctx.fillRect(x - 0.5, y, T + 1, 2.5);
+    } else if (st.line && (c % 3 === 1)) {
+      ctx.fillStyle = st.line;
+      ctx.fillRect(x + 6, y + 2, 16, 2);
+    } else {
+      ctx.fillStyle = 'rgba(255,255,255,.14)';
+      ctx.fillRect(x - 0.5, y, T + 1, 2);
+    }
   }
   if (!isRock(dn) && dn !== '~' && r < ROWS - 1) {
-    ctx.fillStyle = C.rockShade;
+    ctx.fillStyle = st.shade;
     ctx.fillRect(x, y + T - 4, T, 4);
   }
 }
 
 function drawMud(c, r) {
+  // spilled party punch: sticky, eats your bounce
   const x = c * T, y = r * T;
-  ctx.fillStyle = C.mud;
+  ctx.fillStyle = '#7d2470';
   ctx.fillRect(x - 0.5, y - 0.5, T + 1, T + 1);
   if (cellAt(c, r - 1) !== '~') {
-    ctx.fillStyle = C.mudTop;
+    ctx.fillStyle = '#d24aa6';
     ctx.beginPath();
     ctx.moveTo(x, y + 7);
     for (let i = 0; i <= 8; i++) {
@@ -815,7 +1051,7 @@ function drawMud(c, r) {
     const h = hash(c, r);
     const ph = (time * 0.5 + h * 3) % 1;
     if (h > 0.35) {
-      ctx.strokeStyle = C.mudBubble;
+      ctx.strokeStyle = '#ffb3e6';
       ctx.globalAlpha = 1 - ph;
       ctx.lineWidth = 1.5;
       ctx.beginPath();
@@ -823,53 +1059,57 @@ function drawMud(c, r) {
       ctx.stroke();
       ctx.globalAlpha = 1;
     }
+    if (h > 0.8) { // a dropped red cup
+      ctx.fillStyle = '#e8394a';
+      ctx.beginPath(); ctx.moveTo(x + 8, y - 6); ctx.lineTo(x + 20, y - 6); ctx.lineTo(x + 18, y + 4); ctx.lineTo(x + 10, y + 4); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.fillRect(x + 8, y - 6, 12, 2);
+    }
   }
-  ctx.fillStyle = 'rgba(0,0,0,.12)';
-  ctx.fillRect(x + 5 + hash(c, r + 3) * 18, y + 16, 5, 3);
 }
 
 function drawSpikes(c, r, down) {
+  // thumbtacks: the natural enemy of a basketball
   const x = c * T, y = r * T;
-  ctx.fillStyle = C.spike;
-  ctx.strokeStyle = C.spikeDark;
-  ctx.lineWidth = 2;
-  ctx.lineJoin = 'round';
-  ctx.beginPath();
+  const heads = ['#ff4d6d', '#4dabff', '#ffd84d'];
   for (let i = 0; i < 3; i++) {
-    const sx = x + 2 + i * 9.33;
-    if (down) {
-      ctx.moveTo(sx, y);
-      ctx.lineTo(sx + 4.67, y + 19);
-      ctx.lineTo(sx + 9.33, y);
-    } else {
-      ctx.moveTo(sx, y + T);
-      ctx.lineTo(sx + 4.67, y + 12);
-      ctx.lineTo(sx + 9.33, y + T);
-    }
+    const sx = x + 5.5 + i * 10.5;
+    const col = heads[Math.floor(hash(c * 3 + i, r) * 3)];
+    ctx.strokeStyle = '#e2e5f0';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    if (down) { ctx.moveTo(sx, y + 4); ctx.lineTo(sx, y + 19); }
+    else { ctx.moveTo(sx, y + T - 5); ctx.lineTo(sx, y + 12); }
+    ctx.stroke();
+    const hy = down ? y + 4 : y + T - 4;
+    ctx.fillStyle = 'rgba(0,0,0,.35)';
+    ctx.beginPath(); ctx.ellipse(sx, hy + 1, 5, 2.6, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = col;
+    ctx.beginPath(); ctx.ellipse(sx, hy, 5, 2.6, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(sx, hy + (down ? 1.5 : -1.5), 2.6, 0, Math.PI * 2); ctx.fill();
   }
-  ctx.fill();
-  ctx.stroke();
 }
 
 function drawPlate(c, r) {
+  // a big red party button
   const x = c * T, y = r * T;
   const pressed = cellAt(c, r - 1) === 'P';
-  ctx.fillStyle = C.tealDark;
+  ctx.fillStyle = '#2b2b3b';
   rr(x + 2, y - 1, T - 4, 9, 3);
   ctx.fill();
-  ctx.fillStyle = C.teal;
+  ctx.fillStyle = pressed ? '#7dff6a' : '#ff3b5c';
   if (pressed) {
-    rr(x + 3, y - 1, T - 6, 5, 2);
+    rr(x + 4, y - 2, T - 8, 5, 2);
     ctx.fill();
   } else {
-    rr(x + 3, y - 6, T - 6, 8, 3);
+    rr(x + 4, y - 7, T - 8, 9, 4);
     ctx.fill();
-    ctx.fillStyle = 'rgba(255,255,255,.35)';
-    ctx.fillRect(x + 6, y - 5, T - 12, 2);
+    ctx.fillStyle = 'rgba(255,255,255,.4)';
+    ctx.fillRect(x + 7, y - 6, T - 14, 2);
   }
 }
 
 function drawGates() {
+  // roll-up metal shutter in front of the party
   if (!gates.length || gateAnim >= 1) return;
   const pressed = buttons.filter(b => cellAt(b.c, b.r - 1) === 'P').length;
   const top = gates.reduce((a, g) => g.r < a.r ? g : a, gates[0]);
@@ -877,20 +1117,19 @@ function drawGates() {
   for (const g of gates) {
     const x = g.c * T, y = g.r * T;
     const h = T * k;
-    ctx.fillStyle = C.tealDark;
-    ctx.fillRect(x + 5, y, T - 10, h);
-    ctx.fillStyle = C.teal;
-    for (let i = 0; i < 3; i++) ctx.fillRect(x + 7 + i * 7, y, 4, h);
+    ctx.fillStyle = '#8a8fa6';
+    ctx.fillRect(x + 3, y, T - 6, h);
+    ctx.fillStyle = '#5f6379';
+    for (let yy = 4; yy < h; yy += 6) ctx.fillRect(x + 3, y + yy, T - 6, 1.5);
   }
-  // little lights: one per plate
   const n = buttons.length;
   for (let i = 0; i < n; i++) {
     const lx = top.c * T + T / 2 + (i - (n - 1) / 2) * 10, ly = top.r * T + 7;
-    ctx.fillStyle = C.rock;
+    ctx.fillStyle = '#1b1426';
     ctx.beginPath();
     ctx.arc(lx, ly, 4.5, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = i < pressed ? C.flag : '#5b4a70';
+    ctx.fillStyle = i < pressed ? '#7dff6a' : '#ff3b5c';
     ctx.beginPath();
     ctx.arc(lx, ly, 3, 0, Math.PI * 2);
     ctx.fill();
@@ -898,39 +1137,42 @@ function drawGates() {
 }
 
 function drawExit() {
+  // the hoop. get the ball in, obviously
   const x = exit.c * T, y = exit.r * T;
   const pulse = 0.5 + Math.sin(time * 3) * 0.5;
-  ctx.fillStyle = `rgba(255,225,77,${0.18 + pulse * 0.14})`;
+  ctx.fillStyle = `rgba(255,170,60,${0.16 + pulse * 0.14})`;
   ctx.beginPath();
-  ctx.arc(x + T / 2, y + T / 2, 20 + pulse * 4, 0, Math.PI * 2);
+  ctx.arc(x + T / 2, y + T / 2, 22 + pulse * 4, 0, Math.PI * 2);
   ctx.fill();
-
-  ctx.fillStyle = C.rock;
-  ctx.fillRect(x + 9, y - 8, 3, T + 8);
-  rr(x + 4, y + T - 5, 13, 5, 2);
-  ctx.fill();
-
-  ctx.fillStyle = C.flag;
-  ctx.strokeStyle = C.rock;
-  ctx.lineWidth = 2;
+  // pole + arm
+  ctx.fillStyle = '#3b3f55';
+  ctx.fillRect(x + T + 2, y - 22, 4, T + 22);
+  ctx.fillRect(x + T - 4, y - 20, 8, 3);
+  // backboard (side view)
+  ctx.fillStyle = '#f4f6ff';
+  ctx.fillRect(x + T - 6, y - 30, 5, 40);
+  ctx.fillStyle = '#e8394a';
+  ctx.fillRect(x + T - 6, y - 12, 5, 12);
+  // net
+  const sway = Math.sin(time * 4) * 1.5;
+  ctx.strokeStyle = 'rgba(255,255,255,.85)';
+  ctx.lineWidth = 1.3;
   ctx.beginPath();
-  ctx.moveTo(x + 12, y - 7);
-  for (let i = 0; i <= 6; i++) {
-    const fx = x + 12 + i * 3;
-    ctx.lineTo(fx, y - 7 + Math.sin(time * 6 - i * 0.8) * 2 * (i / 6));
+  for (let i = 0; i <= 4; i++) {
+    const tx = x + 3 + i * 5.5, bx = x + 8 + i * 3 + sway;
+    ctx.moveTo(tx, y + 6); ctx.lineTo(bx, y + 22);
   }
-  for (let i = 6; i >= 0; i--) {
-    const fx = x + 12 + i * 3;
-    ctx.lineTo(fx, y + 7 + Math.sin(time * 6 - i * 0.8) * 2 * (i / 6));
-  }
-  ctx.closePath();
-  ctx.fill();
+  ctx.moveTo(x + 5, y + 12); ctx.lineTo(x + T - 9, y + 12);
+  ctx.moveTo(x + 7 + sway * 0.6, y + 17); ctx.lineTo(x + T - 11 + sway * 0.6, y + 17);
   ctx.stroke();
+  // rim
+  ctx.fillStyle = '#ff6a1a';
+  ctx.fillRect(x + 1, y + 4, T - 6, 3.5);
 }
 
 function drawSpawn() {
   const x = spawn.c * T + T / 2, y = spawn.r * T + T / 2;
-  ctx.strokeStyle = 'rgba(53,36,74,.28)';
+  ctx.strokeStyle = 'rgba(255,248,236,.35)';
   ctx.lineWidth = 2;
   ctx.setLineDash([4, 5]);
   ctx.lineDashOffset = -time * 12;
@@ -940,23 +1182,41 @@ function drawSpawn() {
   ctx.setLineDash([]);
 }
 
+function seams(rad, rot, lw) {
+  ctx.save();
+  ctx.rotate(rot);
+  ctx.strokeStyle = C.ballDark;
+  ctx.lineWidth = lw;
+  ctx.beginPath();
+  ctx.moveTo(-rad * 1.2, 0); ctx.lineTo(rad * 1.2, 0);
+  ctx.moveTo(0, -rad * 1.2); ctx.lineTo(0, rad * 1.2);
+  ctx.moveTo(rad * 0.5, -rad); ctx.quadraticCurveTo(rad * 0.05, 0, rad * 0.5, rad);
+  ctx.moveTo(-rad * 0.5, -rad); ctx.quadraticCurveTo(-rad * 0.05, 0, -rad * 0.5, rad);
+  ctx.stroke();
+  ctx.restore();
+}
+
 function drawPad(x, y, meta) {
+  // an old you: a flat, popped basketball. still useful
   const s = meta ? meta.squish : 0;
   const sq = s * 7;
+  ctx.save();
+  rr(x + 2 - sq * 0.4, y + 3 + sq, T - 4 + sq * 0.8, T - 3 - sq, 10);
   ctx.fillStyle = C.pad;
+  ctx.fill();
+  ctx.clip();
+  ctx.translate(x + T / 2, y + T / 2 + 2 + sq / 2);
+  seams(14, 0.35 + (meta ? meta.n : 0), 1.6);
+  ctx.restore();
+  rr(x + 2 - sq * 0.4, y + 3 + sq, T - 4 + sq * 0.8, T - 3 - sq, 10);
   ctx.strokeStyle = C.padDark;
   ctx.lineWidth = 2;
-  rr(x + 2 - sq * 0.4, y + 3 + sq, T - 4 + sq * 0.8, T - 3 - sq, 10);
-  ctx.fill();
   ctx.stroke();
-  ctx.fillStyle = 'rgba(255,255,255,.35)';
-  rr(x + 6, y + 6 + sq, 8, 4, 2);
-  ctx.fill();
 
-  ctx.strokeStyle = C.padDark;
+  ctx.strokeStyle = '#2a140a';
   ctx.lineWidth = 2;
   ctx.lineCap = 'round';
-  const ey = y + 15 + sq * 0.6;
+  const ey = y + 14 + sq * 0.6;
   for (const ex of [x + 11, x + 21]) {
     ctx.beginPath();
     ctx.moveTo(ex - 2.5, ey - 2.5); ctx.lineTo(ex + 2.5, ey + 2.5);
@@ -965,10 +1225,13 @@ function drawPad(x, y, meta) {
   }
   ctx.lineCap = 'butt';
   if (meta) {
-    ctx.fillStyle = C.padDark;
     ctx.font = `13px ${HAND}`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'alphabetic';
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = C.pad;
+    ctx.strokeText(meta.n, x + T / 2, y + T - 3);
+    ctx.fillStyle = '#2a140a';
     ctx.fillText(meta.n, x + T / 2, y + T - 3);
   }
 }
@@ -980,15 +1243,22 @@ function drawBall(b, scale = 1) {
   ctx.save();
   ctx.translate(cx, cy);
 
+  ctx.save();
+  ctx.beginPath();
+  ctx.ellipse(0, 0, rad * b.sx, rad * b.sy, 0, 0, Math.PI * 2);
   ctx.fillStyle = C.ball;
+  ctx.fill();
+  ctx.clip();
+  ctx.scale(b.sx, b.sy);
+  seams(rad, b.x / 12, 1.5 * scale); // rolls as it moves
+  ctx.restore();
   ctx.strokeStyle = C.ballDark;
   ctx.lineWidth = 2;
   ctx.beginPath();
   ctx.ellipse(0, 0, rad * b.sx, rad * b.sy, 0, 0, Math.PI * 2);
-  ctx.fill();
   ctx.stroke();
 
-  ctx.fillStyle = 'rgba(255,255,255,.55)';
+  ctx.fillStyle = 'rgba(255,255,255,.4)';
   ctx.beginPath();
   ctx.ellipse(-4.5 * b.sx * scale, -5 * b.sy * scale, 3.4 * scale, 2.2 * scale, -0.5, 0, Math.PI * 2);
   ctx.fill();
@@ -996,9 +1266,18 @@ function drawBall(b, scale = 1) {
   const lx = clamp((b.vx || 0) / RUN, -1, 1) * 2.5;
   const ly = clamp((b.vy || 0) / 900, -1, 1) * 1.6;
   const ey = (-1 + ly) * b.sy * scale;
+  const effort = b.sx > 1.3; // squashed hard on a landing: HUSS face
   for (const side of [-1, 1]) {
     const ex = (side * 4.2 + lx) * b.sx * scale;
-    if (b.blink > 0) {
+    if (effort) {
+      ctx.strokeStyle = C.ink;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(ex - side * 2.5 * scale, ey - 2 * scale);
+      ctx.lineTo(ex + side * 1.5 * scale, ey);
+      ctx.lineTo(ex - side * 2.5 * scale, ey + 2 * scale);
+      ctx.stroke();
+    } else if (b.blink > 0) {
       ctx.strokeStyle = C.ink;
       ctx.lineWidth = 1.8;
       ctx.beginPath();
@@ -1058,11 +1337,16 @@ function drawHints() {
   ctx.font = `22px ${HAND}`;
   ctx.textAlign = 'left';
   ctx.textBaseline = 'alphabetic';
-  ctx.fillStyle = 'rgba(53,36,74,.72)';
-  for (const h of lvl.hints) ctx.fillText(loc(h), h.c * T, h.r * T + 24);
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = 'rgba(14,8,30,.75)';
+  ctx.fillStyle = 'rgba(255,248,236,.92)';
+  for (const h of lvl.hints) { ctx.strokeText(loc(h), h.c * T, h.r * T + 24); ctx.fillText(loc(h), h.c * T, h.r * T + 24); }
 }
 
 function drawHud() {
+  ctx.fillStyle = 'rgba(14,8,30,.6)';
+  ctx.fillRect(0, 0, W, 34);
+  ctx.fillRect(0, H - 30, W, 30);
   ctx.textBaseline = 'middle';
   ctx.font = `17px ${FONT}`;
   ctx.fillStyle = C.hud;
@@ -1164,19 +1448,16 @@ function drawMenuItems() {
 }
 
 function drawGround() {
-  ctx.fillStyle = C.rock;
+  ctx.fillStyle = '#2f2c3d';
   ctx.fillRect(0, 15 * T, W, 2 * T);
-  ctx.fillStyle = C.rockTop;
+  ctx.fillStyle = '#55516a';
   ctx.fillRect(0, 15 * T, W, 6);
-  ctx.fillStyle = C.rockSpeck;
-  for (let c = 0; c < COLS; c++) {
-    ctx.fillRect(c * T + 4 + hash(c, 1) * 20, 15 * T + 14 + hash(c, 2) * 10, 4, 3);
-    ctx.fillRect(c * T + 6 + hash(c, 3) * 18, 16 * T + 8 + hash(c, 4) * 14, 3, 2);
-  }
+  ctx.fillStyle = '#ffd84d';
+  for (let c = 0; c < COLS; c += 3) ctx.fillRect(c * T + 6, 15 * T + 26, 40, 4);
 }
 
 function drawTitle() {
-  drawSky();
+  drawSky('street');
   drawGround();
 
   const text = 'Bounce Back!';
@@ -1195,9 +1476,9 @@ function drawTitle() {
     ctx.save();
     ctx.translate(x + widths[i] / 2, y);
     ctx.scale(1 / sq, sq);
-    ctx.fillStyle = C.rock;
+    ctx.fillStyle = C.ball;
     ctx.fillText(ch, -widths[i] / 2 + 5, 6);
-    ctx.fillStyle = ch === '!' ? C.ball : C.paper;
+    ctx.fillStyle = ch === '!' ? C.flag : C.paper;
     ctx.fillText(ch, -widths[i] / 2, 0);
     ctx.lineWidth = 3;
     ctx.strokeStyle = C.rock;
@@ -1208,25 +1489,30 @@ function drawTitle() {
 
   ctx.font = `26px ${HAND}`;
   ctx.textAlign = 'center';
-  ctx.fillStyle = C.ink;
+  ctx.lineWidth = 5;
+  ctx.strokeStyle = 'rgba(14,8,30,.8)';
+  ctx.strokeText(tr('tagline'), W / 2, 214);
+  ctx.fillStyle = C.paper;
   ctx.fillText(tr('tagline'), W / 2, 214);
 
   drawMenuItems();
 
   ctx.font = `15px ${FONT}`;
-  ctx.fillStyle = 'rgba(53,36,74,.75)';
+  ctx.fillStyle = 'rgba(255,248,236,.8)';
   ctx.fillText(tr('controls'), W / 2, 466);
 
   drawBall({ ...titleBall, blink: Math.sin(time * 1.3) > 0.985 ? 1 : 0 });
 }
 
 function drawSelect() {
-  drawSky();
+  drawSky('street');
   drawGround();
   ctx.font = `44px ${FONT}`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
   ctx.fillStyle = C.rock;
+  ctx.fillText(tr('pick'), W / 2 + 3, 95);
+  ctx.fillStyle = C.paper;
   ctx.fillText(tr('pick'), W / 2, 92);
 
   menu.items.forEach((it, i) => {
@@ -1317,7 +1603,7 @@ function drawClear() {
 }
 
 function drawEnd() {
-  drawSky();
+  drawSky('party');
   drawGround();
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
@@ -1333,16 +1619,16 @@ function drawEnd() {
   let pops = 0, stars = 0;
   for (const k in save.best) { pops += save.best[k].pops; stars += save.best[k].stars; }
   ctx.font = `30px ${HAND}`;
-  ctx.fillStyle = C.ink;
+  ctx.fillStyle = C.paper;
   ctx.fillText(tr('endLine'), W / 2, 210);
 
   ctx.font = `46px ${FONT}`;
   ctx.fillStyle = C.ball;
   ctx.fillText(pops, W / 2 - 130, 292);
-  ctx.fillStyle = C.rock;
+  ctx.fillStyle = C.flag;
   ctx.fillText(`${stars}/${LEVELS.length * 3}`, W / 2 + 130, 292);
   ctx.font = `22px ${HAND}`;
-  ctx.fillStyle = C.ink;
+  ctx.fillStyle = C.paper;
   ctx.fillText(tr('endPops'), W / 2 - 130, 322);
   ctx.fillText(tr('endStars'), W / 2 + 130, 322);
 
