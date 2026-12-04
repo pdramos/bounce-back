@@ -10,10 +10,11 @@ springboard. Every fall leaves something to bounce off.
 
 Each level is a different spot in town: the driveway, the street, the court,
 main street (everything closed, everyone's out), outside the club, the club
-door, the dance floor, the empty gym, the rooftops, and the party itself.
+door, the dance floor, the empty gym, the rooftops, the party itself, and then
+a second round: the valley, the burger stand, and back through town.
 Inspired by the "huss huss huss" meme.
 
-10 levels. Each one has a par (how many pops a clean run needs) and you get
+20 levels. Each one has a par (how many pops a clean run needs) and you get
 up to 3 stars depending on how close you get.
 
 ## Controls
@@ -36,8 +37,11 @@ No build step. Open `index.html` in a browser, or serve the folder:
 
     python -m http.server
 
-Plain JS + canvas, sound effects are synthesized with WebAudio. Progress is saved in
+Plain JS + canvas. Sound effects are synthesized with WebAudio, plus the voice clips and music in `sounds/`. Progress is saved in
 localStorage. English and Portuguese (switch on the title screen or press L).
+
+`tools/solve.py` plays every level with the real game code and searches for a solution
+(needs Playwright), so you can check a level is beatable after editing `levels.js`.
 
 ## Made with
 

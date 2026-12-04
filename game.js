@@ -595,14 +595,16 @@ function openTitle() {
 
 function openSelect() {
   state = 'select';
-  const cw = 150, ch = 112, gap = 18;
-  const x0 = (W - (5 * cw + 4 * gap)) / 2, y0 = 128;
+  // 5 columns; cards shrink to fit however many levels there are
+  const rows = Math.ceil(LEVELS.length / 5);
+  const cw = 150, gap = 12, ch = Math.min(112, Math.floor((330 - (rows - 1) * gap) / rows));
+  const x0 = (W - (5 * cw + 4 * gap)) / 2, y0 = 108;
   const items = LEVELS.map((L, i) => ({
     card: i,
     x: x0 + (i % 5) * (cw + gap), y: y0 + Math.floor(i / 5) * (ch + gap), w: cw, h: ch,
     act: () => i < save.unlocked ? startLevel(i) : sfx.nope(),
   }));
-  items.push({ label: () => tr('back'), x: W / 2 - 110, y: 420, w: 220, h: 44, act: openTitle });
+  items.push({ label: () => tr('back'), x: W / 2 - 110, y: 456, w: 220, h: 40, act: openTitle });
   menu = { items, focus: Math.min(save.unlocked - 1, LEVELS.length - 1), grid: true };
 }
 
@@ -631,10 +633,11 @@ function nav(dx, dy) {
   const n = menu.items.length;
   let f = menu.focus;
   if (menu.grid) {
-    if (f === n - 1) { if (dy < 0) f = 7; }
+    const cards = n - 1;
+    if (f === n - 1) { if (dy < 0) f = Math.min(cards - 1, Math.floor((cards - 1) / 5) * 5 + 2); }
     else {
       if (dx) f = clamp(f + dx, 0, n - 2);
-      if (dy > 0) f = f < 5 ? f + 5 : n - 1;
+      if (dy > 0) f = f + 5 < cards ? f + 5 : n - 1;
       if (dy < 0 && f >= 5) f -= 5;
     }
   } else if (dy) f = (f + dy + n) % n;
@@ -758,6 +761,8 @@ const THEMES = {
   gym:    { sky: ['#3a3048', '#463a56', '#54465f'], stars: 0, moon: false, block: 'wood', scene: 'gym' },
   roof:   { sky: ['#0b0f2e', '#1b1c4a', '#3b2a66'], stars: 1, moon: true, block: 'roof', scene: 'roof' },
   party:  { sky: ['#1a0b33', '#3a1257', '#6b1f6a'], stars: 0.6, moon: false, block: 'neon', scene: 'party' },
+  valley: { sky: ['#06141c', '#0d2a33', '#1c4a4a'], stars: 0.8, moon: true, block: 'grass', scene: 'valley' },
+  burger: { sky: ['#f4e6d0', '#f0dcc0', '#e8cfae'], stars: 0, moon: false, block: 'steel', scene: 'burger' },
 };
 const NEON = ['#ff3ea5', '#3ef2ff', '#ffe14d', '#7dff6a', '#b36bff'];
 const BEAT = 0.3168; // the music's beat, so the party lights pulse with it
@@ -888,6 +893,36 @@ function buildScene(name, th) {
     }
     // high windows: the party outside, flashing
     for (let k = 0; k < 3; k++) { g.fillStyle = 'rgba(15,10,30,.8)'; g.fillRect(560 + k * 70 - 4, 150, 58, 44); fx.windows.push({ x: 560 + k * 70, y: 154, w: 50, h: 36, i: k }); }
+  } else if (name === 'valley') {
+    // huss valley: hills at night, and tall things in the dark that hear you hussing
+    for (let layer = 0; layer < 3; layer++) {
+      g.fillStyle = ['rgba(10,30,36,.7)', 'rgba(8,22,28,.85)', 'rgba(5,14,18,.95)'][layer];
+      g.beginPath(); g.moveTo(0, H);
+      for (let x = 0; x <= W; x += 16) g.lineTo(x, 300 + layer * 50 - Math.sin(x / (180 - layer * 40) + layer * 2) * (40 - layer * 8));
+      g.lineTo(W, H); g.fill();
+    }
+    for (let k = 0; k < 7; k++) fx.entities = (fx.entities || []).concat([{ x: 80 + k * 135 + hash(k, 2) * 40, base: 330 + (k % 3) * 40, h: 90 + hash(k, 5) * 70, k }]);
+    g.fillStyle = 'rgba(180,230,220,.06)';
+    for (let k = 0; k < 4; k++) g.fillRect(0, 380 + k * 22, W, 10);
+  } else if (name === 'burger') {
+    // burger practice: a fast food kitchen after closing
+    for (let yy = 0; yy < H; yy += 32) for (let xx = 0; xx < W; xx += 32) {
+      g.fillStyle = ((xx + yy) / 32) % 2 ? '#f6efe4' : '#ead9c2'; g.fillRect(xx, yy, 32, 32);
+    }
+    g.fillStyle = '#c94b4b'; g.fillRect(0, 300, W, 18);
+    g.fillStyle = '#2b2233'; g.fillRect(540, 70, 330, 150);
+    label(L ? 'CARDÁPIO' : 'MENU', 705, 92, 20, '#ffe14d');
+    for (let k = 0; k < 3; k++) {
+      const bx = 600 + k * 105, by = 150;
+      g.fillStyle = '#e0a050'; g.beginPath(); g.arc(bx, by - 6, 26, Math.PI, 0); g.fill();
+      g.fillStyle = '#6fbf4a'; g.fillRect(bx - 28, by - 6, 56, 6);
+      g.fillStyle = '#6b3a22'; g.fillRect(bx - 27, by, 54, 10);
+      g.fillStyle = '#e0a050'; g.fillRect(bx - 26, by + 10, 52, 9);
+      label(['$3', '$5', 'HUSS'][k], bx, by + 40, 16, '#fff8ec');
+    }
+    g.fillStyle = '#555b6e'; g.fillRect(40, 240, 360, 60);
+    g.fillStyle = '#2b2b3b'; for (let k = 0; k < 9; k++) g.fillRect(52 + k * 38, 246, 30, 4);
+    fx.grill = { x: 40, y: 240, w: 360 };
   } else if (name === 'party') {
     let x = -20, i = 0;
     while (x < W + 20) { const w = 120 + hash(i, 5) * 60; house(x, w, 160 + hash(i, 6) * 120, 24, 0.6, i * 5); x += w + 10; i++; }
@@ -947,6 +982,31 @@ function drawSceneFx(name) {
       ctx.fillRect(k * 64 + 4, H - 60, 56, 20);
     }
   }
+  if (fx.entities) {
+    for (const e of fx.entities) {
+      const sway = Math.sin(time * 0.8 + e.k) * 3;
+      ctx.fillStyle = 'rgba(2,6,8,.95)';
+      ctx.fillRect(e.x + sway - 5, e.base - e.h, 10, e.h);
+      ctx.fillRect(e.x + sway - 9, e.base - e.h - 16, 18, 18);
+      const blink = (time * 0.7 + e.k * 0.37) % 4 < 0.12;
+      if (!blink) {
+        ctx.fillStyle = '#d9ff5a';
+        ctx.fillRect(e.x + sway - 6, e.base - e.h - 10, 4, 3);
+        ctx.fillRect(e.x + sway + 2, e.base - e.h - 10, 4, 3);
+      }
+    }
+  }
+  if (fx.grill) {
+    for (let k = 0; k < 12; k++) {
+      const fh = 8 + Math.abs(Math.sin(time * 9 + k * 1.7)) * 10;
+      ctx.fillStyle = k % 2 ? '#ff9a3c' : '#ffd84d';
+      ctx.beginPath();
+      ctx.moveTo(fx.grill.x + 12 + k * 29, fx.grill.y);
+      ctx.lineTo(fx.grill.x + 20 + k * 29, fx.grill.y - fh);
+      ctx.lineTo(fx.grill.x + 28 + k * 29, fx.grill.y);
+      ctx.fill();
+    }
+  }
   for (const p of fx.people) {
     const bob = Math.abs(Math.sin((time / BEAT) * Math.PI + p.c)) * 6 * p.dance;
     personShape(ctx, p.x, p.base - bob, p.h, 'rgba(8,4,18,.85)', p.dance > 0.4 && (beat + p.c) % 2 === 0);
@@ -988,6 +1048,8 @@ const BLOCKS = {
   neon:     { body: '#1c1030', top: '#2c1a48', speck: '#241540', shade: '#120a20', neon: true },
   wood:     { body: '#b77b44', top: '#d9a066', speck: '#9a6233', shade: '#7d4f28', wood: true },
   roof:     { body: '#4a4660', top: '#7a7494', speck: '#3c384f', shade: '#2e2b3e' },
+  grass:    { body: '#2a2233', top: '#3f8a4e', speck: '#3a2f45', shade: '#1c1724' },
+  steel:    { body: '#8d93a6', top: '#c3c8d6', speck: '#6f7588', shade: '#5c6174' },
 };
 
 function drawRock(c, r) {
@@ -1000,6 +1062,10 @@ function drawRock(c, r) {
     ctx.fillStyle = st.shade;
     for (let k = 0; k < 4; k++) ctx.fillRect(x, y + k * 8 + 7, T, 1.5);
     for (let k = 0; k < 4; k++) ctx.fillRect(x + ((k % 2) ? 8 : 24), y + k * 8, 1.5, 8);
+  } else if (curTheme.block === 'steel') {
+    ctx.fillStyle = st.shade;
+    ctx.fillRect(x + 4, y + 4, 3, 3); ctx.fillRect(x + T - 7, y + 4, 3, 3);
+    ctx.fillRect(x + 4, y + T - 7, 3, 3); ctx.fillRect(x + T - 7, y + T - 7, 3, 3);
   } else if (st.wood) {
     ctx.fillStyle = st.speck;
     for (let k = 0; k < 3; k++) ctx.fillRect(x, y + 10 + k * 8, T, 1.2);
@@ -1016,6 +1082,9 @@ function drawRock(c, r) {
     if (st.neon) {
       ctx.fillStyle = NEON[(c + Math.floor(time / BEAT)) % 2 ? 0 : 1];
       ctx.fillRect(x - 0.5, y, T + 1, 2.5);
+    } else if (curTheme.block === 'grass') {
+      ctx.fillStyle = '#5fbf6a';
+      for (let k = 0; k < 4; k++) ctx.fillRect(x + 3 + k * 8 + hash(c, k) * 3, y - 3, 2, 4);
     } else if (st.line && (c % 3 === 1)) {
       ctx.fillStyle = st.line;
       ctx.fillRect(x + 6, y + 2, 16, 2);
@@ -1511,9 +1580,9 @@ function drawSelect() {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
   ctx.fillStyle = C.rock;
-  ctx.fillText(tr('pick'), W / 2 + 3, 95);
+  ctx.fillText(tr('pick'), W / 2 + 3, 79);
   ctx.fillStyle = C.paper;
-  ctx.fillText(tr('pick'), W / 2, 92);
+  ctx.fillText(tr('pick'), W / 2, 76);
 
   menu.items.forEach((it, i) => {
     if (!('card' in it)) return;
@@ -1534,23 +1603,25 @@ function drawSelect() {
     const cx = it.x + it.w / 2, top = it.y - lift;
     ctx.textAlign = 'center';
     ctx.fillStyle = focused && !locked ? C.paper : C.ink;
+    const k = it.h / 112; // card scale
     if (locked) {
+      const ly = top + it.h / 2 - 6;
       ctx.fillStyle = C.rock;
-      rr(cx - 13, top + 40, 26, 22, 4);
+      rr(cx - 11, ly, 22, 18, 4);
       ctx.fill();
       ctx.strokeStyle = C.rock;
       ctx.lineWidth = 4;
       ctx.beginPath();
-      ctx.arc(cx, top + 40, 8, Math.PI, 0);
+      ctx.arc(cx, ly, 7, Math.PI, 0);
       ctx.stroke();
       return;
     }
-    ctx.font = `38px ${FONT}`;
-    ctx.fillText(it.card + 1, cx, top + 48);
-    ctx.font = `17px ${HAND}`;
-    ctx.fillText(loc(LEVELS[it.card].name), cx, top + 72);
+    ctx.font = `${Math.round(38 * Math.max(k, 0.62))}px ${FONT}`;
+    ctx.fillText(it.card + 1, cx, top + 48 * k + (k < 1 ? 4 : 0));
+    ctx.font = `${k < 1 ? 13 : 17}px ${HAND}`;
+    ctx.fillText(loc(LEVELS[it.card].name), cx, top + 72 * k + (k < 1 ? 3 : 0));
     const stars = best ? best.stars : 0;
-    for (let s = 0; s < 3; s++) drawStar(cx - 24 + s * 24, top + 93, 9, s < stars);
+    for (let s = 0; s < 3; s++) drawStar(cx - 20 + s * 20, top + 93 * k + (k < 1 ? 1 : 0), k < 1 ? 6.5 : 9, s < stars);
   });
   drawMenuItems();
 }
@@ -1661,6 +1732,38 @@ function frame(now) {
   while (acc >= STEP) { update(STEP); acc -= STEP; }
   render();
   requestAnimationFrame(frame);
+}
+
+// test hook for the level solver script (tools/solve.py); only exists with ?solver in the URL
+if (/[?&]solver/.test(location.search)) {
+  save.muted = true;
+  window.__bb = {
+    load(i) { startLevel(i); },
+    info() { return { state, deaths, nf: falling.length, age: ball.age, alive: ball.alive, x: ball.x, y: ball.y, vx: ball.vx, vy: ball.vy, gate: gateOpen, levels: LEVELS.length, par: lvl.par, exit }; },
+    snap() {
+      return {
+        ball: { ...ball }, falling: falling.map(p => ({ ...p })),
+        pads: [...padMeta].map(([k, m]) => [k, { ...m }]), gateOpen, gateAnim, deaths, state, respawnTimer, lvlTime,
+      };
+    },
+    restore(s) {
+      // the grid is the level map plus a body ('P') wherever one has settled
+      grid = lvl.map.map(row => row.split(''));
+      grid[spawn.r][spawn.c] = '.';
+      for (const [k] of s.pads) grid[Math.floor(k / COLS)][k % COLS] = 'P';
+      ball = { ...s.ball }; falling = s.falling.map(p => ({ ...p }));
+      padMeta = new Map(s.pads.map(([k, m]) => [k, { ...m }]));
+      gateOpen = s.gateOpen; gateAnim = s.gateAnim; deaths = s.deaths; state = s.state;
+      respawnTimer = s.respawnTimer; lvlTime = s.lvlTime; particles = []; floaters = [];
+    },
+    step(h, v, pop, n) {
+      keys.left = h < 0; keys.right = h > 0; keys.up = v < 0; keys.down = v > 0;
+      if (pop) popSelf();
+      for (let i = 0; i < n && state === 'play'; i++) update(STEP);
+      particles = []; floaters = [];
+      return state;
+    },
+  };
 }
 
 document.documentElement.lang = save.lang;
