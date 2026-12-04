@@ -38,5 +38,6 @@ localStorage. English and Portuguese (switch on the title screen or press L).
 The code was written with an AI coding assistant (Claude).
 Art and sound effects are drawn and synthesized in code. The "huss" and "almost"
 voice clips in `sounds/` come from TikTok memes; credit to their original creators
-(they are not covered by the MIT license).
+(they are not covered by the MIT license). The background music
+(`sounds/music.mp3`) is also not covered by the MIT license.
 Made for the Hack Club Harvest jam (theme: Bounce Back!). MIT licensed.

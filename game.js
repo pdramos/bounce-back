@@ -119,7 +119,18 @@ function unlockAudio() {
     master.connect(ac.destination);
   }
   if (ac.state === 'suspended') ac.resume();
+  syncMusic();
 }
+
+// background music: starts on the first key/click (browsers block autoplay)
+const music = new Audio('sounds/music.mp3');
+music.loop = true;
+music.volume = 0.35;
+function syncMusic() {
+  if (save.muted || document.hidden) music.pause();
+  else if (music.paused) music.play().catch(() => {});
+}
+document.addEventListener('visibilitychange', () => { if (ac) syncMusic(); });
 
 function tone(f0, f1, dur, type = 'sine', vol = 0.2, delay = 0) {
   if (!ac || save.muted) return;
@@ -607,7 +618,7 @@ function pause() {
 }
 function resume() { state = 'play'; menu = null; }
 
-function toggleMute() { save.muted = !save.muted; persist(); }
+function toggleMute() { save.muted = !save.muted; persist(); syncMusic(); }
 function toggleLang() { save.lang = save.lang === 'pt' ? 'en' : 'pt'; document.documentElement.lang = save.lang; persist(); }
 
 function nav(dx, dy) {
